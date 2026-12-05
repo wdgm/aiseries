@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Integer, Text, ForeignKey, UniqueConstraint
+from sqlalchemy import Integer, Text, JSON, ForeignKey, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -42,5 +42,7 @@ class TextChunk(Base, TimestampMixin):
     )
 
     token_count: Mapped[int | None] = mapped_column(Integer)
+
+    analysis_checkpoint: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     chapter = relationship("Chapter", back_populates="chunks")

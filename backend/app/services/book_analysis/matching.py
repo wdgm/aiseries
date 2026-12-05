@@ -22,6 +22,8 @@ def find_character_match(
     db: Session,
     project_id,
     name: str,
+    aliases: list[str] | None = None,
+    character_type: str | None = None,
 ) -> dict:
     """
     Ищет персонажа в рамках проекта.
@@ -40,10 +42,11 @@ def find_character_match(
         )
     ).all()
 
+    names = {normalized, *(normalize_name(a) for a in (aliases or []))} - {""}
     exact_matches = []
 
     for character in characters:
-        if normalize_name(character.canonical_name) == normalized:
+        if normalize_name(character.canonical_name) in names:
             exact_matches.append(character)
 
     aliases = db.scalars(
@@ -61,7 +64,7 @@ def find_character_match(
             or normalize_name(alias.alias)
         )
 
-        if alias_normalized == normalized:
+        if alias_normalized in names:
             character = next(
                 (
                     item
@@ -74,6 +77,8 @@ def find_character_match(
             if character and character not in exact_matches:
                 exact_matches.append(character)
 
+    if len(exact_matches) == 1 and character_type and exact_matches[0].character_type != character_type:
+        return {"status": "ambiguous", "character": None, "candidates": exact_matches}
     if len(exact_matches) == 1:
         return {
             "status": "matched",

@@ -126,6 +126,15 @@ def save_character(
     if not normalized_name:
         return None
 
+    # Only aliases explicitly present alongside the name in a verified quote
+    # may influence identity. Co-occurrence alone is not proof; the model must
+    # have extracted the alias as such.
+    verified_aliases = [alias for alias in data.aliases if normalize_name(alias) and any(
+        find_evidence_span(chunk.content, m.quote) is not None
+        and normalize_name(alias) in normalize_name(m.quote)
+        and normalized_name in normalize_name(m.quote)
+        for m in data.mentions
+    )]
     # Если персонаж уже был обработан в этом фрагменте,
     # используем найденную запись.
     character = character_map.get(normalized_name)
@@ -135,6 +144,8 @@ def save_character(
             db,
             project_id,
             data.name,
+            aliases=verified_aliases,
+            character_type=data.character_type,
         )
 
         if match["status"] == "ambiguous":
@@ -182,8 +193,9 @@ def save_character(
         character_map[normalized_name] = character
 
     # Добавляем псевдонимы.
-    for alias in data.aliases:
+    for alias in verified_aliases:
         add_alias(db, character, alias)
+    db.flush()
 
     # Если обнаруженное имя отличается от канонического,
     # сохраняем его как обнаруженный псевдоним.
@@ -273,6 +285,7 @@ def save_character(
 
         report["mentions"] += 1
 
+    db.flush()
     return character
 
 

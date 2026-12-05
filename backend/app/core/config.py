@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
     deepseek_api_key: str | None = None
-    deepseek_model: str = "deepseek/deepseek-v4.1-flash"
+    deepseek_model: str = "deepseek/deepseek-v4.1-flash-free"
     ai_timeout_seconds: int = 120
 
     model_config = SettingsConfigDict(

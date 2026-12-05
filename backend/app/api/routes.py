@@ -958,24 +958,12 @@ def analyze_and_save_chunk(
     try:
         analyzer = BookAnalyzer()
 
-        result, usage = analyzer.analyze_chunk_with_usage(
-            text=chunk.content,
-            chapter_number=chapter.chapter_number,
-            chunk_index=chunk.chunk_index,
-        )
-
-        report = save_analysis_result(
-            db=db,
-            project_id=book.project_id,
-            result=result,
-            chunk=chunk,
-        )
-
-        db.commit()
+        report, usage, cached = analyzer.analyze_and_save(db, book, chapter, chunk)
 
         return {
             "status": "success",
             "saved_to_database": True,
+            "cached": cached,
             "book": book.title,
             "chapter_number": chapter.chapter_number,
             "chunk_index": chunk.chunk_index,

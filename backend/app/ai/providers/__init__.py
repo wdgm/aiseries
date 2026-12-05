@@ -26,7 +26,7 @@ def create_ai_provider() -> AIProvider:
     elif provider_name == "deepseek":
         api_key = settings.deepseek_api_key
         model = settings.deepseek_model
-        base_url = "https://openrouter.ai/api/v1"
+        base_url = "https://api.orcarouter.ai/v1"
     else:
         raise ValueError(
             "AI_PROVIDER must be 'groq', 'openai', or 'deepseek'"
